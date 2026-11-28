@@ -53,26 +53,28 @@ jobs:
           $sdk = Get-ChildItem -Path "$env:ProgramFiles(x86)\Windows Kits\10\Include" -Directory -ErrorAction SilentlyContinue |
             Select-Object -ExpandProperty Name
           "sdk=$($sdk -join ',')" >> $env:GITHUB_OUTPUT
+          if ($sdk -contains '10.0.26100.0') { 'sdkpinned=true' >> $env:GITHUB_OUTPUT } else { 'sdkpinned=false' >> $env:GITHUB_OUTPUT }
 
       - name: Build the native app with the spec regenerated
-        if: steps.toolset.outputs.found == 'true'
+        if: steps.toolset.outputs.found == 'true' && steps.toolset.outputs.sdkpinned == 'true'
         run: >
           msbuild windows\DispatchNative.sln /restore /m:1 /nodeReuse:false
           /p:Configuration=Debug /p:Platform=x64
+          /p:WindowsTargetPlatformVersion=10.0.26100.0
           /p:RunCodegenWindows=true /p:CodegenCommand=npm /p:CodegenCommandArgs="run codegen"
 
-      # The project pins PlatformToolset v145. When the runner does not have it, the build is
-      # not attempted and the reason is written into the run summary instead of being swallowed
-      # by a continue-on-error step.
+      # The project pins PlatformToolset v145 and Windows SDK 10.0.26100.0. When the runner does
+      # not have them, the build is not attempted and the reason is written into the run summary
+      # instead of being swallowed by a continue-on-error step.
       - name: Record why the native build did not run
-        if: steps.toolset.outputs.found != 'true'
+        if: steps.toolset.outputs.found != 'true' || steps.toolset.outputs.sdkpinned != 'true'
         shell: pwsh
         env:
           SDK: ${{ steps.toolset.outputs.sdk }}
         run: |
           @"
           The native build was not run on this runner.
-          - the project pins PlatformToolset v145 and this runner does not have it
+          - the project pins PlatformToolset v145 and Windows SDK 10.0.26100.0
           - Windows SDKs present: $env:SDK
           The JavaScript gate in the `verify` job still ran and is the blocking check.
           "@ >> $env:GITHUB_STEP_SUMMARY
