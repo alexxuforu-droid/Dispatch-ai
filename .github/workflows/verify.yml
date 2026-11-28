@@ -75,5 +75,4 @@ jobs:
           - the project pins PlatformToolset v145 and this runner does not have it
           - Windows SDKs present: $env:SDK
           The JavaScript gate in the `verify` job still ran and is the blocking check.
-          The native build is verified locally with v145 (see .scratch/verify-baseline.md).
           "@ >> $env:GITHUB_STEP_SUMMARY

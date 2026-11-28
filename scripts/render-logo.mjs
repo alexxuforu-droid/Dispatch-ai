@@ -1,9 +1,8 @@
 // assets:build — render the brand mark into the native app icons.
 //
-// The canonical mark is the "drift" orbit mark defined in tools/genicon.mjs —
-// the same zero-dep renderer that produces ui/public/favicon.svg/ico + sigil.png
-// and src-tauri/icons/icon.ico. This script imports it (no new dependencies) and
-// regenerates from it:
+// The canonical mark is the "drift" orbit mark defined in scripts/genicon.mjs -
+// a zero-dep renderer, no canvas. This script imports it (no new dependencies)
+// and regenerates from it:
 //   - windows/DispatchNative/DispatchNative.ico + small.ico (exe icons; DispatchNative.rc embeds small.ico)
 //   - windows/DispatchNative.Package/Images/*.png (package logos referenced by Package.appxmanifest)
 //   - ios/DispatchNative/Images.xcassets/AppIcon.appiconset/*.png + Contents.json
@@ -14,7 +13,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { Resvg } from '@resvg/resvg-js';
-import { render, downscale, encodePNG, encodeICO, S } from '../../tools/genicon.mjs';
+import { render, downscale, encodePNG, encodeICO, S } from './genicon.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const native = path.join(here, '..');

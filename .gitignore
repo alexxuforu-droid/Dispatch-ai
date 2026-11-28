@@ -94,6 +94,9 @@ windows/**/Packages/
 *.msixbundle
 *.appxbundle
 *.msixupload
+*.binlog
+*.wrn
+*.err
 
 # local scratch and agent tooling state
 .scratch/
